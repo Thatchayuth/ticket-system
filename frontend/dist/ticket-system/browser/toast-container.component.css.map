@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/components/toast-container/toast-container.component.ts"],
+  "sourcesContent": ["\n    .toast { min-width: 280px; }\n    .toast-success { border-left: 4px solid #198754; }\n    .toast-error { border-left: 4px solid #dc3545; }\n    .toast-warning { border-left: 4px solid #ffc107; }\n    .toast-info { border-left: 4px solid #0dcaf0; }\n  "],
+  "mappings": ";AACI,CAAA;AAAS,aAAA;;AACT,CAAA;AAAiB,eAAA,IAAA,MAAA;;AACjB,CAAA;AAAe,eAAA,IAAA,MAAA;;AACf,CAAA;AAAiB,eAAA,IAAA,MAAA;;AACjB,CAAA;AAAc,eAAA,IAAA,MAAA;;",
+  "names": []
+}

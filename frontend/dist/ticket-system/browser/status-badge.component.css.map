@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/components/status-badge/status-badge.component.ts"],
+  "sourcesContent": ["\n    .badge { font-size: 0.85em; }\n  "],
+  "mappings": ";AACI,CAAA;AAAS,aAAA;;",
+  "names": []
+}

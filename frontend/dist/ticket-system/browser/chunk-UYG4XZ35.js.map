@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/components/loading-spinner/loading-spinner.component.ts"],
+  "sourcesContent": ["import { Component } from '@angular/core';\r\n\r\n@Component({\r\n  selector: 'app-loading-spinner',\r\n  standalone: true,\r\n  template: `\r\n    <div class=\"d-flex justify-content-center align-items-center p-4\">\r\n      <div class=\"spinner-border text-primary\" role=\"status\">\r\n        <span class=\"visually-hidden\">กำลังโหลด...</span>\r\n      </div>\r\n    </div>\r\n  `\r\n})\r\nexport class LoadingSpinnerComponent {}\r\n"],
+  "mappings": ";;;;;;;;;;;AAaM,IAAO,0BAAP,MAAO,yBAAuB;;qCAAvB,0BAAuB;EAAA;yEAAvB,0BAAuB,WAAA,CAAA,CAAA,qBAAA,CAAA,GAAA,OAAA,GAAA,MAAA,GAAA,QAAA,CAAA,CAAA,GAAA,UAAA,0BAAA,sBAAA,KAAA,GAAA,CAAA,QAAA,UAAA,GAAA,kBAAA,cAAA,GAAA,CAAA,GAAA,iBAAA,CAAA,GAAA,UAAA,SAAA,iCAAA,IAAA,KAAA;AAAA,QAAA,KAAA,GAAA;AAPhC,MAAA,yBAAA,GAAA,OAAA,CAAA,EAAkE,GAAA,OAAA,CAAA,EACT,GAAA,QAAA,CAAA;AACvB,MAAA,iBAAA,GAAA,2DAAA;AAAY,MAAA,uBAAA,EAAO,EAC7C;;;;;sEAIC,yBAAuB,CAAA;UAXnC;WAAU;MACT,UAAU;MACV,YAAY;MACZ,UAAU;;;;;;;KAOX;;;;6EACY,yBAAuB,EAAA,WAAA,2BAAA,UAAA,0EAAA,YAAA,GAAA,CAAA;AAAA,GAAA;",
+  "names": []
+}

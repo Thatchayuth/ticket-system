@@ -1,0 +1,168 @@
+// Prisma Schema for LINE Ticket System
+// Database: SQL Server 2014+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== Master Tables ====================
+
+model Department {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique @db.NVarChar(20)
+  name      String   @db.NVarChar(100)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  users   User[]
+  tickets Ticket[]
+
+  @@map("departments")
+}
+
+model WorkflowType {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique @db.NVarChar(10) // WO, WR
+  name        String   @db.NVarChar(100)
+  description String?  @db.NVarChar(500)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  categories Category[]
+  tickets    Ticket[]
+
+  @@map("workflow_types")
+}
+
+// ==================== User ====================
+
+model User {
+  id           Int       @id @default(autoincrement())
+  lineUserId   String?   @db.NVarChar(100)
+  displayName  String    @db.NVarChar(255)
+  email        String?   @unique @db.NVarChar(255)
+  password     String?   @db.NVarChar(255)
+  role         String    @db.NVarChar(50) // admin, manager, technician, user
+  departmentId Int?
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  department      Department?       @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  assignedTickets Ticket[]          @relation("AssignedTickets")
+  approvedTickets Ticket[]          @relation("ApprovedTickets")
+  ticketLogs      TicketLog[]
+  approvalLogs    TicketApprovalLog[]
+
+  @@index([lineUserId])
+  @@index([departmentId])
+  @@map("users")
+}
+
+// ==================== Category ====================
+
+model Category {
+  id             Int      @id @default(autoincrement())
+  name           String   @db.NVarChar(100)
+  color          String   @db.NVarChar(20)
+  icon           String   @db.NVarChar(50)
+  workflowTypeId Int?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  workflowType WorkflowType? @relation(fields: [workflowTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tickets      Ticket[]
+
+  @@map("categories")
+}
+
+// ==================== Ticket ====================
+
+model Ticket {
+  id              Int       @id @default(autoincrement())
+  ticketNo        String    @unique @db.NVarChar(20)
+  lineUserId      String    @db.NVarChar(100)
+  userName        String    @db.NVarChar(255)
+  subject         String    @db.NVarChar(500)
+  description     String    @db.NVarChar(Max)
+  status          String    @db.NVarChar(50) @default("new") // new, pending_approval, approved, in_progress, done, cancel
+  priority        String    @db.NVarChar(20) @default("medium") // low, medium, high, urgent
+  workflowTypeId  Int?
+  workflowCode    String    @db.NVarChar(10) @default("WO") // WO, WR
+  categoryId      Int?
+  departmentId    Int?
+  assignedTo      Int?
+  approvalStatus  String?   @db.NVarChar(20) // pending, approved, rejected
+  approvedById    Int?
+  approvedAt      DateTime?
+  rejectionReason String?   @db.NVarChar(Max)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  closedAt        DateTime?
+
+  workflowType WorkflowType? @relation(fields: [workflowTypeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  category     Category?     @relation(fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  department   Department?   @relation(fields: [departmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  assignee     User?         @relation("AssignedTickets", fields: [assignedTo], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  approvedBy   User?         @relation("ApprovedTickets", fields: [approvedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  images       TicketImage[]
+  logs         TicketLog[]
+  approvalLogs TicketApprovalLog[]
+
+  @@index([status])
+  @@index([lineUserId])
+  @@index([createdAt])
+  @@index([categoryId])
+  @@index([assignedTo])
+  @@index([workflowCode])
+  @@index([approvalStatus])
+  @@index([departmentId])
+  @@map("tickets")
+}
+
+model TicketImage {
+  id            Int      @id @default(autoincrement())
+  ticketId      Int
+  imageUrl      String   @db.NVarChar(500)
+  lineMessageId String?  @db.NVarChar(100)
+  createdAt     DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@map("ticket_images")
+}
+
+model TicketLog {
+  id            Int      @id @default(autoincrement())
+  ticketId      Int
+  action        String   @db.NVarChar(50) // created, status_changed, assigned, commented, workflow_changed, approval_requested, approved, rejected
+  previousValue String?  @db.NVarChar(255)
+  newValue      String?  @db.NVarChar(255)
+  changedById   Int?
+  note          String?  @db.NVarChar(Max)
+  createdAt     DateTime @default(now())
+
+  ticket    Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  changedBy User?  @relation(fields: [changedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("ticket_logs")
+}
+
+model TicketApprovalLog {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int
+  action    String   @db.NVarChar(20) // approved, rejected, escalated
+  managerId Int
+  reason    String?  @db.NVarChar(Max)
+  createdAt DateTime @default(now())
+
+  ticket  Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  manager User   @relation(fields: [managerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("ticket_approval_logs")
+}
